@@ -19,6 +19,9 @@ def check(p,revision):
     path=ROOT/p
     if path.is_dir():path/='index.html'
     ref=path.read_text()
+    if p == 'activikids/' and "function sessionKey(d)" in ref:
+        if not all(token in body for token in ("function sessionKey(d)","function byOuting(rows)","sessionKey(x)===b.getAttribute('data-sid')")):
+            return False
     if p in PAGES:return extract(body,PAGES[p])==extract(ref,PAGES[p])
     if p.endswith('.json'):return json.loads(body)==json.loads(ref)
     if p=="":return 'id="services"' in body and all('href="'+x+'/"' in body for x in ('ecotank','activikids','belveillance','cogito','lirabelge','volet6'))

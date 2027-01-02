@@ -68,6 +68,10 @@ def run(root=ROOT,now=None):
         changes=merge(maps,channel,data,now)
         receipts[channel]={'digest':fingerprint,'asof':data["asof"],'applied':day,'changes':changes}
         print(channel,changes,"modifications")
+    from activikids_sessions import BATCH, reviewed_calendar, update_page
+    migrate = receipts.get('agenda',{}).get('digest') == BATCH and 'function sessionKey(d)' not in html['ACTIVIKIDS'][2]
+    if migrate:
+        reviewed_calendar(maps['ACTIVIKIDS'])
     # Keep direct and canonical events, with one public object per identity.
     by_id={**maps["COGITO_DIRECT"],**maps["COGITO"]}
     future=list(by_id.values())
@@ -88,6 +92,8 @@ def run(root=ROOT,now=None):
     for eng,contents in [('ACTIVIKIDS',raw['ACTIVIKIDS']),('COGITO',cg),('BELVEILLANCE',bv)]:
         a,_,b=html[eng]
         result[file[eng]]=a+dump(contents).replace("<","\\u003c")+b
+    if migrate:
+        result[file['ACTIVIKIDS']]=update_page(result[file['ACTIVIKIDS']])
     market=root/"volet6/index.html"
     if market.is_file():
         start,_,end=page(market,'market-data')
