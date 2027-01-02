@@ -36,13 +36,16 @@ function buildGuides(catalog,cogito,asof,sitebase,admin) {
   };
   const events=Array.isArray(catalog.events)?catalog.events:[], cogEvents=Array.isArray(cogito.events)?cogito.events:[];
   const isEventStatus=s=>["annoncee","conf"].includes(String(s||"").toLowerCase());
-  const act=events.flatMap(x=>(x.ed||[]).filter(ed=>isEventStatus(ed.st)&&validUrl(ed.src||x.url)&&/^\d{4}-\d\d-\d\d$/.test(ed.s||"")).map(ed=>({e:x,ed,start:ed.s,end:ed.e||ed.s}))).filter(x=>x.end>=asof);
+  const act=events.flatMap(x=>(x.ed||[]).filter(ed=>!ed.hidden&&!ed.sold_out&&!ed.cancelled&&!x.cancelled&&!x.hidden&&ed.st==="annoncee"&&validUrl(ed.src||x.url)&&/^\d{4}-\d\d-\d\d$/.test(ed.s||"")).map(ed=>({e:x,ed,start:ed.s,end:ed.e||ed.s}))).filter(x=>x.end>=asof);
   const ordered=(a,b)=>a.start.localeCompare(b.start)||a.e.n.localeCompare(b.e.n);
   const actCard=x=>{const {e,ed}=x;const period=formatDate(ed.s)+(ed.e&&ed.e!==ed.s?" au "+formatDate(ed.e):"");const detail=[period,e.co,ed.lieu||e.lieu,ed.prix||e.prix].filter(Boolean).join(" · ");return listCard(e.n,detail,e.free==="oui"?"Entrée gratuite annoncée":"Prix à vérifier",(ed.prog||"").slice(0,240),validUrl(ed.src||e.url))};
-  const freeBrussels=act.filter(x=>x.e.z==="bxl"&&x.e.free==="oui"&&!/à confirmer|a confirmer|tarif à vérifier/i.test([x.e.prix,x.ed.prix].join(" "))&&/(gratuit|entrée libre|acces libre|accès libre)/i.test([x.e.prix,x.ed.prix].join(" "))).sort(ordered).slice(0,9);
+  const freeBrussels=act.filter(x=>!x.ed.weekdays&&x.e.z==="bxl"&&x.e.free==="oui"&&!/à confirmer|a confirmer|tarif à vérifier/i.test([x.e.prix,x.ed.prix].join(" "))&&/(gratuit|entrée libre|acces libre|accès libre)/i.test([x.e.prix,x.ed.prix].join(" "))).sort(ordered).slice(0,9);
   const wk=(date)=>{const dt=new Date(date+"T12:00:00Z"),day=dt.getUTCDay();const days=day===0?-1:(6-day+7)%7;const sat=new Date(dt.getTime()+days*86400000),sun=new Date(sat.getTime()+86400000);return [sat.toISOString().slice(0,10),sun.toISOString().slice(0,10)]};
-  const [sat,sun]=wk(asof);const weekend=act.filter(x=>x.start<=sun&&x.end>=sat&&x.e.stat==="actif").sort((a,b)=>(a.e.free==="oui"?0:a.e.free==="part"?1:2)-(b.e.free==="oui"?0:b.e.free==="part"?1:2)||ordered(a,b)).slice(0,10);
-  const cogValid=cogEvents.filter(x=>(x.start||x.date||"").slice(0,10)>=asof&&validUrl(x.official_url)&&x.title);
+  const [sat,sun]=wk(asof);const weekend=act.filter(x=>x.start<=sun&&x.end>=(sat<asof?asof:sat)&&x.e.stat==="actif"&&
+      (!x.ed.weekdays||x.ed.weekdays.some(d=>d===0||d===6))&&
+      (x.start===x.end||((x.e.k!=="regular"&&x.e.k!=="recurring")&&
+      ((Date.parse(x.end)-Date.parse(x.start))<=2*86400000||/tous les jours|chaque jour|les week.ends/i.test([x.ed.prog,x.e.regle].join(" ")))))).sort((a,b)=>(a.e.free==="oui"?0:a.e.free==="part"?1:2)-(b.e.free==="oui"?0:b.e.free==="part"?1:2)||ordered(a,b)).slice(0,10);
+  const cogValid=cogEvents.filter(x=>!x.hidden&&!x.cancelled&&!x.sold_out&&(x.start||x.date||"").slice(0,10)>=asof&&validUrl(x.official_url)&&x.title);
   const brusselsRx=/(Bruxelles|Brussel|Ixelles|Etterbeek|Saint-Gilles|Schaerbeek|Uccle|Auderghem|Jette|Forest|Koekelberg|Woluwe|Anderlecht|Evere|Saint-Josse|Watermael|Molenbeek|Ganshoren|Berchem-Sainte)/i;
   const cogInBrussels=x=>(!/(en ligne)/i.test(x.mode||""))&&brusselsRx.test([x.city,x.location].join(" "));
   const cogSort=(a,b)=>(a.start||a.date).localeCompare(b.start||b.date)||a.title.localeCompare(b.title);

@@ -34,9 +34,14 @@ function post(v){let m=String(v||"").match(/,\s*(\d{4})\s+([^,]+)\s*$/);if(!m)re
 function ld(x){return JSON.stringify(x).replace(/</g,"\\u003c")}
 function entries(catalog,cogito,asof){
  let out=[];
- for(let id of IDA){
-  let e=(catalog.events||[]).find(x=>x.id===id);if(!e)continue;
-  let ed=(e.ed||[]).filter(x=>dayOK(x.s)&&x.s>="2026-10-01"&&x.s<"2027-04-01"&&["annoncee","conf"].includes(x.st)).sort((a,b)=>a.s.localeCompare(b.s))[0];
+ // Preserve historical permalinks. Fill vacant slots with dated, sourced single sessions only.
+ const usable=x=>x&&!x.hidden&&!x.sold_out&&!x.cancelled;
+ const blocked=new Set(["EVT-0280","EVT-0319","EVT-0432","COG-EVT-5471E6DD6B8726"]);
+ const upcoming=(catalog.events||[]).filter(e=>usable(e)&&!blocked.has(e.id)&&e.stat==="actif"&&/^EVT-[A-Z0-9-]+$/.test(e.id)&&
+   (e.ed||[]).some(d=>usable(d)&&d.st==="annoncee"&&d.s>=asof&&(!d.e||d.s===d.e)&&!d.title&&d.hs));
+ for(let id of new Set([...IDA,...upcoming.map(e=>e.id)])){
+  let e=(catalog.events||[]).find(x=>x.id===id);if(!usable(e))continue;
+  let ed=(e.ed||[]).filter(x=>usable(x)&&dayOK(x.s)&&(IDA.includes(id)?(x.s>="2026-10-01"&&x.s<"2027-04-01"&&["annoncee","conf"].includes(x.st)):(x.s>=asof&&x.st==="annoncee"&&(!x.e||x.e===x.s)&&x.hs&&!x.title))).sort((a,b)=>a.s.localeCompare(b.s))[0];
   if(!ed)continue;
   let source=url(ed.src||e.url),addr=ed.adr||e.adr,p=post(addr),summary=text(ed.prog),place=ed.lieu||e.lieu;
   if(!source||!p||!place||summary.length<38||!e.n)continue;
@@ -47,14 +52,24 @@ function entries(catalog,cogito,asof){
   const verifiedPrice=verifiedFilemon?"8 € (standard), 6 € (moins de 26 ans)":null;
   out.push({slug:"activikids-"+id.toLowerCase()+"-"+ed.s,name:e.n,group:"Activikids",city:e.co||p.addressLocality,place,address:addr,postal:p,source,summary,organizer:e.org||"",price:verifiedPrice??(ed.prix||e.prix||""),verifiedPriceSource:verifiedFilemon?"https://filemon.be/fr/festival-filemon/programme/?programID=652&viewing=1062":"",age:e.age||"",start:ed.s,end:ending,startDate:localDateTime(ed.s,ed.hs),endDate:ed.he&&ending===ed.s?localDateTime(ed.s,ed.he):ending>ed.s?ending:"",archived:ending<asof});
  }
- for(let id of IDC){
-  let e=(cogito.events||[]).find(x=>x.id===id);if(!e)continue;
+ const conferences=(cogito.events||[]).filter(e=>usable(e)&&!blocked.has(e.id)&&e.date>=asof&&/^COG-EVT-[A-Z0-9-]+$/.test(e.id));
+ for(let id of new Set([...IDC,...conferences.map(e=>e.id)])){
+  let e=(cogito.events||[]).find(x=>x.id===id);if(!usable(e))continue;
   let date=String(e.start||e.date||"").slice(0,10),loc=e.location||"",p=post(loc),source=url(e.official_url),summary=text(e.description);
   if(!dayOK(date)||!p||!source||summary.length<55||!e.title||!e.time||/en ligne/i.test(e.mode||""))continue;
   let ending=String(e.end||"").slice(0,10);if(!dayOK(ending)||ending<date)ending=date;
   out.push({slug:"cogito-"+id.toLowerCase(),name:e.title,group:"Cogito",city:e.city||p.addressLocality,place:loc.split(",")[0],address:loc,postal:p,source,summary:clipped(summary,450),organizer:e.organizer||"",price:e.price_label||"",age:"",start:date,end:ending,startDate:String(e.start).includes("T")?e.start:localDateTime(date,e.time),endDate:String(e.end).includes("T")?e.end:ending>date?ending:"",archived:ending<asof});
  }
- return out.sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
+ const ordered=out.sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
+ const reserved=ordered.filter(x=>[...IDA,...IDC].some(id=>x.slug.includes("-"+id.toLowerCase())));
+ const seen=new Set(reserved.map(x=>x.source+"|"+x.start));
+ const add=[];
+ for(const x of ordered){
+   const key=x.source+"|"+x.start;
+   if(x.archived||seen.has(key)||add.length>=10||/scolaire uniquement|réservé aux écoles|complet|annulé|à confirmer/i.test(x.summary))continue;
+   seen.add(key);add.push(x);
+ }
+ return ordered.filter(x=>reserved.includes(x)||add.includes(x));
 }
 function layout(title,description,canonical,robots,body,css,structured){
  let up=css.startsWith("../guides")?"../":"../../";

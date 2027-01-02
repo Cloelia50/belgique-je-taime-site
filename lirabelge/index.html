@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#13124a">
-<meta name="description" content="LIRABELGE : découvrez 1 529 ouvrages et les voix de la littérature belge. Cherchez selon vos envies, explorez les autrices et auteurs, et trouvez votre prochaine lecture.">
+<meta name="description" content="LIRABELGE : découvrez 1 539 ouvrages et les voix de la littérature belge. Cherchez selon vos envies, explorez les autrices et auteurs, et trouvez votre prochaine lecture.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://cloelia50.github.io/belgique-je-taime-site/lirabelge/">
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 @font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 :root {
   --ink:#14152e;--indigo:#1c1a63;--indigo-deep:#13124a;--cobalt:#3a3de0;--sun:#ffc93c;--coral:#ff5d52;
-  --bg:#f6f6fb;--paper:#ffffff;--mist:#ecedfa;--line:#e2e3ef;--muted:#5d6184;--soft:#8a8eab;
+  --bg:#f6f6fb;--paper:#ffffff;--mist:#ecedfa;--line:#e2e3ef;--muted:#5d6184;--soft:#555b7d;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;--sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   /* alias des anciens noms utilisés par le script */
   --forest:var(--indigo);--cream:var(--bg);--moss:var(--mist);--terra:var(--coral);--gold:var(--sun);--blue:var(--cobalt);
@@ -272,10 +272,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @media(max-width:650px){.return-home{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.book-card,.toast{transition:none}.book-card:hover{transform:none}}
 </style>
-</head>
+<style>.cover .cover-top,.cover .cover-by{opacity:1}.book-b{color:#13124a}</style></head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#explorer" aria-label="Accueil LIRABELGE">
+  <a class="brand" href="#explorer">
     <div class="brandmark" aria-hidden="true">lb</div>
     <div class="brandtxt"><strong>lirabelge</strong><small>Les voix de chez nous</small></div>
   </a>
@@ -287,7 +287,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <button data-nav="about">Le projet</button>
     <a href="ligne-editoriale.html" class="editorial-nav">Ligne éditoriale ↗</a>
   </nav>
-  <div class="top-actions"><a class="return-home" href="https://cloelia50.github.io/belgique-je-taime-site/">← Belgique, je t’aime</a><button class="favtop" id="favNav" aria-label="Voir mes livres favoris">♡ Mes favoris <span id="favTotal">0</span></button></div>
+  <div class="top-actions"><a class="return-home" href="https://cloelia50.github.io/belgique-je-taime-site/">← Belgique, je t’aime</a><button class="favtop" id="favNav">♡ Mes favoris <span id="favTotal">0</span></button></div>
 </header>
 <section class="hero">
  <div class="container hero-inner">
@@ -573,7 +573,7 @@ function filtered(){
 }
 function quality(b){return (b.summary?4:0)+(b.pages?2:0)+(b.source?1:0)+(b.publisher?1:0)+(b.region?1:0)+(b.genre?1:0)+(b.tone?1:0);}
 function color(b){
- const palette=[['#2d2a9c','#ffe9a6'],['#ff5d52','#ffffff'],['#ffc93c','#1c1a63'],['#a9b4ff','#13124a'],['#14796b','#e6fff7'],['#f6a9c8','#3a1030'],['#1c1a63','#ffc93c']];
+ const palette=[['#2d2a9c','#ffe9a6'],['#ff7064','#13124a'],['#ffc93c','#1c1a63'],['#a9b4ff','#13124a'],['#14796b','#e6fff7'],['#f6a9c8','#3a1030'],['#1c1a63','#ffc93c']];
  let hash=0;for(let i=0;i<b.id.length;i++)hash=((hash<<5)-hash+b.id.charCodeAt(i))|0;
  return palette[Math.abs(hash)%palette.length];
 }
@@ -739,7 +739,7 @@ const visibleSamples=[
 $('featuredBooks').innerHTML=visibleSamples.map(id=>{
  const b=byId.get(id);if(!b)return '';
  const colors=color(b);
- return `<div class="featured-entry"><div class="featured-mini" style="--mini:${colors[0]}">lb</div><div><button class="featured-title" data-book="${e(b.id)}"><strong>${e(b.title)}</strong></button><small>${e(b.author)}</small><button data-book="${e(b.id)}">Consulter la fiche ↗</button></div></div>`;
+ return `<div class="featured-entry"><div class="featured-mini" style="--mini:${colors[0]};color:${colors[1]}">lb</div><div><button class="featured-title" data-book="${e(b.id)}"><strong>${e(b.title)}</strong></button><small>${e(b.author)}</small><button data-book="${e(b.id)}">Consulter la fiche ↗</button></div></div>`;
 }).join('');
 const authorIndex=[...new Map(books.map(b=>[n(b.author),b.author])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
 function drawDirectory(q=''){

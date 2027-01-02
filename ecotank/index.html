@@ -1064,7 +1064,7 @@ nav.index .tab{width:12px;height:22px;border-radius:5px 5px 0 0}
 }
 </style><link rel="stylesheet" href="./entry-router.css"></head><body class="simple-mode ecotank-page"><a class="skip-link" href="#simpleApp">Aller au contenu</a><header class="site-topbar"><div class="site-container site-topbar-inner">
 <a class="site-brand" href="#" onclick="window.location.href='../'; return false;"><span class="site-brand-mark"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkY5QThBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTU2MjREIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTgiIGZpbGw9IiMwRjIyNDciLz48cGF0aCBkPSJNMzIgNDdDMTcgMzYuNTAwIDE1LjUwMCAyNSAyMiAyMC41MDBjNC42MDAtMy4yMDAgOC42MDAtLjUwMCAxMCAzLjUwMCAxLjQwMC00IDUuNDAwLTYuNzAwIDEwLTMuNTAwQzQ4LjUwMCAyNSA0NyAzNi41MDAgMzIgNDdaIiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iNDciIGN5PSIxNyIgcj0iNC41MDAiIGZpbGw9IiNGMkIzM0QiLz48L3N2Zz4=" alt="" width="44" height="44"></span><span>Belgique, je t’aime<small>guide pratique · Bruxelles</small></span></a>
-<nav class="site-nav" aria-label="Navigation principale"><a href="#simpleApp" aria-current="page">Économies</a><a href="#sorties">Sorties</a><a href="#apropos">À propos</a></nav>
+<nav class="site-nav" aria-label="Navigation principale"><a href="#simpleApp" aria-current="page">Économies</a><a href="../#services">Sorties</a><a href="../a-propos.html">À propos</a></nav>
 </div></header><section id="simpleApp" class="simple-app" aria-live="polite">
   <div class="simple-shell">
     <section id="simpleHome" class="simple-screen active">
@@ -1382,7 +1382,7 @@ nav.index .tab{width:12px;height:22px;border-radius:5px 5px 0 0}
     <small>Ecotank affiche les coordonnées présentes dans la fiche et les liens officiels disponibles. Vérifiez le destinataire avant envoi lorsqu’aucune adresse structurée n’est connue.</small>
   </div>
 </dialog>
-<footer class="site-footer"><div class="site-container site-footer-inner"><span>© <span data-year></span> <span class="footer-heart" aria-hidden="true">♥</span> Belgique, je t’aime · Prototype V78</span><nav><a href="../confidentialite.html">Confidentialité</a><a href="#apropos">À propos</a></nav></div></footer><script>
+<footer class="site-footer"><div class="site-container site-footer-inner"><span>© <span data-year></span> <span class="footer-heart" aria-hidden="true">♥</span> Belgique, je t’aime · Prototype V78</span><nav><a href="../confidentialite.html">Confidentialité</a><a href="../a-propos.html">À propos</a></nav></div></footer><script>
 const PROFILES = {pet:"Animaux de compagnie", bim:"BIM / petits revenus", enf:"Enfants", fam3:"Famille nombreuse", mono:"Famille monoparentale", prop:"Propriétaire", loc:"Locataire", maison:"Maison / hors copropriété", copro:"Immeuble en copropriété", sal:"Salarié·e", syn:"Syndiqué·e", prof:"Personnel de l’enseignement", art:"Auteur·rice / artiste / indépendant·e", voit:"Voiture", hand:"Handicap / invalidité (situation)", aid:"J’aide un proche", cho:"Chômage / sans revenus", sen:"65 ans et plus", cred:"Crédit / dettes", mal:"Maladie grave / soins lourds", pro:"Accident du travail / maladie professionnelle", etu:"Études / formation", jur:"Justice / séparation / victime", dec:"Décès / succession", ret:"Pension / retraite", sin:"Sinistre / assurance", logurg:"Logement précaire / expulsion", par:"Grossesse / parentalité", maj:"18–25 ans", voy:"Voyage", num:"Aide numérique", move:"Déménagement à Bruxelles"};
 const COMMUNES = {anderlecht:"Anderlecht", auderghem:"Auderghem", berchem:"Berchem-Sainte-Agathe", bruxelles:"Ville de Bruxelles", etterbeek:"Etterbeek", evere:"Evere", forest:"Forest", ganshoren:"Ganshoren", ixelles:"Ixelles", jette:"Jette", koekelberg:"Koekelberg", molenbeek:"Molenbeek-Saint-Jean", saintgilles:"Saint-Gilles", saintjosse:"Saint-Josse-ten-Noode", schaerbeek:"Schaerbeek", uccle:"Uccle", watermael:"Watermael-Boitsfort", woluwe1200:"Woluwe-Saint-Lambert", woluwe1150:"Woluwe-Saint-Pierre"};
 const POLICE_ZONES={
@@ -66081,7 +66081,7 @@ const BACKUP_SCHEMA_VERSION = 24;
 const ELIGIBILITY_RULE_SCHEMA_VERSION = 1;
 // Chaque démarche porte désormais sa propre règle dans it.eligibility.
 
-function parseChildrenAges(v){return String(v||"").split(/[,;\s]+/).map(x=>Number(x)).filter(x=>Number.isFinite(x)&&x>=0&&x<40)}
+function parseChildrenAges(v){return String(v??"").split(/[,;\s]+/).filter(x=>/^\d{1,2}$/.test(x)).map(Number).filter(x=>x>=0&&x<40)}
 function boolFact(v){return v==="yes"?true:v==="no"?false:null}
 function derivedFacts(){
   const ages=parseChildrenAges(facts.children),age=Number(facts.age),hasAge=Number.isFinite(age)&&facts.age!=="",income=Number(facts.income),hasIncome=Number.isFinite(income)&&facts.income!=="";
@@ -67328,7 +67328,14 @@ enhanceFactChoices();syncFactForm();applyGlossary(document.getElementById("list"
   }
   function simpleCandidateHits(){
     const out=[],perCat={};
-    for(const x of allSimpleCandidateHits()){const n=perCat[x.cat.id]||0;if(n>=2)continue;out.push(x);perCat[x.cat.id]=n+1;if(out.length===5)break;}
+    const highlighted=managedExtras.filter(code=>prof.includes(code)).map(code=>situationHits(code).find(x=>x.e.status!=="no")).filter(Boolean);
+    for(const x of [...highlighted,...allSimpleCandidateHits()]){
+      if(out.some(entry=>entry.id===x.id))continue;
+      if(!prof.includes("par")&&!childYes&&/congé de naissance|maternité|parental|grossesse|puériculture|nourrisson|nouveau.né/i.test(x.it.t))continue;
+      if(!prof.includes("sen")&&!(Number(facts.age)>=60)&&/seniors?|pensionné|retraite|plus de 6[05] ans/i.test(x.it.t))continue;
+      const childScope=[...(x.it.p||[]),...((x.it.eligibility||{}).relevantProfiles||[])];
+      if(!childYes&&!prof.includes("enf")&&(x.cat.id==="enfants"||childScope.includes("enf")||/enfants?|scolaire|crèche|allocations familiales|garderie|jeunesse/i.test(x.it.t||x.it.title||x.it.name||"")))continue;
+      const n=perCat[x.cat.id]||0;if(n>=2)continue;out.push(x);perCat[x.cat.id]=n+1;if(out.length===5)break;}
     return out;
   }
   const SITUATION_LABELS={pet:"Animaux de compagnie",hand:"Handicap / invalidité",aid:"Aidant proche",par:"Grossesse / naissance",voit:"Voiture",cred:"Crédit / dettes",mal:"Soins lourds",copro:"Copropriété",logurg:"Logement précaire"};
