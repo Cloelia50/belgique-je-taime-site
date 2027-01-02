@@ -61,7 +61,7 @@ h1{font:normal clamp(2.6rem,6vw,5rem)/1.07 Georgia,serif;letter-spacing:-.045em;
 </div>
 <label for="v6-search">Rechercher un nom ou une commune</label>
 <div><input id="v6-search" class="v6-search" type="search" placeholder="Bruxelles, vintage, marché…" autocomplete="off"></div>
-<p id="v6-count" class="v6-meta" role="status" aria-live="polite">Chargement des fiches…</p>
+<p id="v6-cache" role="status" hidden></p><button type="button" id="v6-retry" hidden>Réessayer la mise à jour</button><p id="v6-count" class="v6-meta" role="status" aria-live="polite">Chargement des fiches…</p>
 <div id="v6-results" class="v6-grid"></div>
 <div id="v6-empty" class="v6-empty" hidden>Aucune fiche confirmée pour cette sélection. Nous ne publions pas d’adresses sans preuves suffisantes.</div>
 </section>
@@ -100,11 +100,18 @@ empty.hidden=matching.length!==0;count.textContent=failed?"Le catalogue est mome
 buttons.forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;buttons.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render()}));
 search.addEventListener("input",render);
 render();
-fetch("./catalogue.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("catalogue unavailable");return r.json()}).then(data=>{
+const again=document.getElementById("v6-retry"),hint=document.getElementById("v6-cache");
+function refresh(){
+again.disabled=true;
+fetch("./catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("catalogue unavailable");return r.json()}).then(data=>{
  if(data.schema!=="bjt-volet6-public-v1"||!Array.isArray(data.items))throw Error("unknown format");
- items=data.items.filter(x=>x&&x.title&&category[x.category]&&link(x.source_url));
+ const fresh=data.items.filter(x=>x&&x.title&&category[x.category]&&link(x.source_url));
+ if(!fresh.length)throw Error("empty");
+ items=fresh;failed=false;again.hidden=hint.hidden=true;
  render();
-}).catch(()=>{failed=!items.length;render()});
+}).catch(()=>{failed=!items.length;render();hint.textContent="Mise à jour indisponible. Copie datée du "+JSON.parse(document.getElementById("market-data").textContent).updated_at.split('-').reverse().join('/')+".";again.hidden=hint.hidden=false}).finally(()=>{again.disabled=false});
+}
+again.addEventListener("click",refresh);refresh();
 })();
 </script>
 </body>

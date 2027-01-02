@@ -92,6 +92,10 @@ def run(root=ROOT,now=None):
     if market.is_file():
         start,_,end=page(market,'market-data')
         result[market]=start+dump(read(root/'volet6/catalogue.json')).replace("<","\\u003c")+end
+    permanent=root/"sorties-permanentes/index.html"
+    if permanent.is_file():
+        start,_,end=page(permanent,"permanent-data")
+        result[permanent]=start+dump(read(root/"sorties-permanentes/catalogue.json")).replace("<","\\u003c")+end
     if receipts:result[state]=dump(receipts)+"\n"
     for p,s in result.items():save(p,s)
     print("Cohérence des agendas",len(maps['ACTIVIKIDS']),len(bdata),len(future))

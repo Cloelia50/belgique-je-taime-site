@@ -13,6 +13,7 @@ on:
       - 'belveillance/catalogue.json'
       - 'cogito/canonical.json'
       - 'volet6/catalogue.json'
+      - 'sorties-permanentes/catalogue.json'
       - 'activikids/data/catalog.json'
       - 'cogito/index.html'
       - 'ecotank/admin-profile.json'
@@ -26,7 +27,7 @@ concurrency:
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,7 +40,7 @@ jobs:
       - name: Contrôler le contrat des fiches et les cas de panne
         run: python scripts/test_public_feed.py
       - name: Relever les dates des deux agendas de marchés
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[BJT-MARKETS]')
         run: python scripts/markets.py
       - name: Fusionner les seules fiches publiques validées
         run: python scripts/apply_feed.py
@@ -63,7 +64,7 @@ jobs:
         run: |
           git config user.name 'bjt-seo-public'
           git config user.email 'bjt-seo-public@users.noreply.github.com'
-          git add -- belveillance/index.html belveillance/catalogue.json cogito/canonical.json volet6/index.html volet6/catalogue.json guides/ evenements/ sitemap.xml cogito/index.html activikids/index.html activikids/data/catalog.json
+          git add -- sorties-permanentes/index.html belveillance/index.html belveillance/catalogue.json cogito/canonical.json volet6/index.html volet6/catalogue.json guides/ evenements/ sitemap.xml cogito/index.html activikids/index.html activikids/data/catalog.json
           if [ -f actualites/etat.json ]; then git add -- actualites/etat.json; fi
           if ! git diff --cached --quiet; then
             git commit -m 'Publier les agendas et les sélections contrôlées [skip ci]'
@@ -73,3 +74,6 @@ jobs:
           else
             echo 'Contenu identique — aucune modification'
           fi
+
+      - name: Comparer les fiches du site en ligne avec la version produite
+        run: python scripts/verify_live.py
